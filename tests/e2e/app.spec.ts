@@ -1,10 +1,10 @@
 import type { Locator } from '@playwright/test';
-import { answer, app, expect, noSideScroll, playsMp4, test } from './base';
+import { PATIENCE, answer, app, expect, noSideScroll, playsMp4, test } from './base';
 
 /** Cards arrive on a spring: wait until this one is as wide as its layout says. */
 const settled = (l: Locator) => expect.poll(() => l.evaluate((e: HTMLElement) => Math.abs(e.getBoundingClientRect().width - e.offsetWidth) < 1), { timeout: 15_000 }).toBe(true);
-const slow = { timeout: 90_000 };
-test.describe.configure({ timeout: 100_000 });
+const slow = { timeout: 90_000 * PATIENCE };
+test.describe.configure({ timeout: 100_000 * PATIENCE });
 for (const [crowd, verdict] of [['Packed tight', 'Alarm'], ['Room to move', 'Calm'], ['Jumping fans', 'Calm'], ['Shaky camera', 'Can’t judge']])
   test(`"${crowd}" ends in "${verdict}" and isn’t fooled`, async ({ page }) => { await app(page); await page.getByRole('button', { name: crowd }).click(); await expect(answer(page)).toHaveText('Listening'); await expect(answer(page)).toHaveText(verdict, slow); await expect(page.locator('#score')).toContainText('You fooled it 0 of 1 time', slow); });
 
@@ -47,7 +47,7 @@ test.describe('real event', () => {
 
 test.describe('your video', () => {
   test.beforeEach(async ({ page }) => { await app(page, '#video'); test.skip(!(await playsMp4(page)), 'this test browser can’t play MP4'); });
-  for (const [k, verdict] of [['Packed', 'Alarm'], ['Calm', 'Calm']]) test(`the ${k.toLowerCase()} sample ends in "${verdict}"`, async ({ page }) => { test.setTimeout(150_000); await page.getByRole('button', { name: k, exact: true }).click(); await expect(page.locator('#result')).toHaveAttribute('data-busy', 'true'); await expect(page.locator('#result')).toHaveAttribute('data-busy', 'false', { timeout: 140_000 }); await expect(answer(page)).toHaveText(verdict); });
+  for (const [k, verdict] of [['Packed', 'Alarm'], ['Calm', 'Calm']]) test(`the ${k.toLowerCase()} sample ends in "${verdict}"`, async ({ page }) => { test.setTimeout(150_000 * PATIENCE); await page.getByRole('button', { name: k, exact: true }).click(); await expect(page.locator('#result')).toHaveAttribute('data-busy', 'true'); await expect(page.locator('#result')).toHaveAttribute('data-busy', 'false', { timeout: 140_000 }); await expect(answer(page)).toHaveText(verdict); });
   test('a ten-second clip is turned away with the reason', async ({ page }) => { await page.locator('#file').setInputFiles('public/data/crowd.mp4'); await expect(page.getByText(/This clip is 10 seconds long/)).toBeVisible(); });
   test('a check can be stopped', async ({ page }) => { await page.getByRole('button', { name: 'Packed', exact: true }).click(); await page.getByRole('button', { name: 'Stop' }).click(); await expect(answer(page)).toHaveText('Stopped', { timeout: 15_000 }); });
 });

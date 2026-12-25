@@ -11,6 +11,8 @@ export const test = base.extend<{ quiet: string[]; allow: (r: RegExp) => void }>
   allow: async ({ page }, use) => { await use((r) => { (page as any).allowed.push(r); }); },
 });
 export { expect };
+/** GitHub's computers draw the 3D without a graphics card, so everything takes longer there. The checks are the same. */
+export const PATIENCE = process.env.CI ? 3 : 1;
 
 export const hold = (page: Page) => page.locator('#hold');
 /** Opens the home page and waits for the opening to finish. */

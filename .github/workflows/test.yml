@@ -1,5 +1,6 @@
 name: Tests
 on: [push, pull_request]
+concurrency: { group: "tests-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   code:
     runs-on: ubuntu-latest
@@ -14,7 +15,7 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
   browsers:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { project: [chromium, firefox, webkit, android, iphone] } }
+    strategy: { fail-fast: false, matrix: { project: [chromium, firefox, webkit, android, iphone], part: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,7 +24,7 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm run build
       - run: npm run test:privacy
-      - run: npx playwright test --project=${{ matrix.project }}
+      - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.part }}/3
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: "report-${{ matrix.project }}", path: reports }
+        with: { name: "report-${{ matrix.project }}-${{ matrix.part }}", path: reports }

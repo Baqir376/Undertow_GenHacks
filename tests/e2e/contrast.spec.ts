@@ -1,7 +1,7 @@
 // Text sits on moving satin, which automatic checkers can't judge. This hides the words, looks at the real pixels
 // behind each one, and checks the worst of them against WCAG AA: 4.5 to 1, or 3 to 1 for large text.
 import type { Page } from '@playwright/test';
-import { app, expect, home, test } from './base';
+import { PATIENCE, app, expect, home, test } from './base';
 
 async function measure(page: Page) {
   const words = await page.evaluate(() => { const out: any[] = []; for (const e of document.querySelectorAll<HTMLElement>('h1,h2,h3,p,a,button,label,li,legend,span,output')) {
@@ -14,7 +14,7 @@ async function measure(page: Page) {
     return (words as any[]).map((w) => { const col = (w.color.match(/[\d.]+/g) ?? []).map(Number), t = L(col[0], col[1], col[2]), d = g.getImageData(w.x * k, w.y * k, Math.max(1, w.w * k), Math.max(1, w.h * k)).data, all: number[] = []; for (let i = 0; i < d.length; i += 28) { const b = L(d[i], d[i + 1], d[i + 2]); all.push((Math.max(t, b) + 0.05) / (Math.min(t, b) + 0.05)); } all.sort((a, b) => a - b); return { ...w, got: all[Math.floor(all.length * 0.03)] }; }).filter((w) => w.got < w.need).map((w) => `"${w.text}" is ${w.got.toFixed(1)} to 1, needs ${w.need}`);
   }, [png, words] as const);
 }
-test.describe.configure({ timeout: 90_000 });
+test.describe.configure({ timeout: 90_000 * PATIENCE });
 for (const id of ['', 'proof', 'how', 'who', 'why', 'result', 'limits', 'end']) test(`home ${id || 'first screen'}: every word is readable on the satin`, async ({ page }) => {
   await home(page); if (id) await page.evaluate((id) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.getElementById(id)!.getBoundingClientRect().top + scrollY - (id === 'end' ? 0 : 60)); }, id); await page.waitForTimeout(3500); expect(await measure(page)).toEqual([]);
 });
