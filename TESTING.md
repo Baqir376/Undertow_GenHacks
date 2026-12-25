@@ -13,7 +13,7 @@ npm run test:load
 npm run test:lighthouse
 ```
 
-The same checks are set up to run on GitHub for every push (`.github/workflows/test.yml`).
+The same checks are set up to run on GitHub for every push (`.github/workflows/test.yml`). GitHub's computers have no graphics card, so they get more time, and the picture comparisons and the speed test are skipped there.
 
 ## Every kind of test, and what it found
 

@@ -21,7 +21,7 @@ test('on a slow connection, a choice made before the page is ready still counts'
 });
 test('the camera view can be swapped in', async ({ page }) => { await app(page); const cam = page.getByRole('button', { name: 'What the camera sees' }); test.skip(!(await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))), 'no 3D here, so the camera view is the only one'); await cam.click(); await expect(cam).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByRole('img', { name: /exactly as the alarm sees it/ })).toBeVisible(); });
 test('the crowd keeps a usable speed on a big screen', async ({ page, isMobile, browserName }) => { // regression: it once fell to 4 frames a second and could not recover
-  test.skip(isMobile || browserName !== 'chromium', 'only this test browser uses the graphics card'); await page.setViewportSize({ width: 1920, height: 1080 }); await app(page); await page.waitForTimeout(4000);
+  test.skip(isMobile || browserName !== 'chromium' || !!process.env.CI, 'measures the graphics card, which only this browser uses and GitHub’s computers don’t have'); await page.setViewportSize({ width: 1920, height: 1080 }); await app(page); await page.waitForTimeout(4000);
   const fps = await page.evaluate(() => new Promise<number>((ok) => { let c = 0; const t0 = performance.now(), f = (t: number) => { c++; t - t0 > 3000 ? ok((c / (t - t0)) * 1000) : requestAnimationFrame(f); }; requestAnimationFrame(f); })); expect(fps).toBeGreaterThan(12);
 });
 test('the landscape can be dragged through time', async ({ page, isMobile }) => {
